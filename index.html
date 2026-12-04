@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
+    <script>
+      try {
+        var savedTheme = localStorage.getItem('a51_color_scheme');
+        if (savedTheme === 'light' || savedTheme === 'dark') {
+          document.querySelector('meta[name="color-scheme"]').content = savedTheme;
+        }
+        var savedPalette = localStorage.getItem('a51_palette');
+        if (savedPalette) {
+          document.documentElement.dataset.palette = savedPalette;
+        }
+      } catch (e) {}
+    </script>
+    <meta
+      name="description"
+      content="Catálogo digital ultraligero de películas, series, anime, juegos PC, PSP y Xbox 360."
+    />
+    <title>Catálogo</title>
+    <link rel="manifest" href="manifest.webmanifest" />
+    <link rel="icon" href="assets/poster-fallback.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="styles.css?v=12" />
+  </head>
+  <body>
+    <div class="ambient-bg" aria-hidden="true">
+      <div class="ambient-orb orb-a"></div>
+      <div class="ambient-orb orb-b"></div>
+    </div>
+
+    <header class="site-header">
+      <div class="container header-stack">
+        <!-- Fila 1: Menú principal de secciones arriba (dinámico: incluye nuevas plataformas) -->
+        <nav class="section-nav" aria-label="Secciones del catálogo">
+          <div id="categoryTabs" class="section-tabs"></div>
+        </nav>
+
+        <!-- Fila 2: Búsqueda + Selector de tema + Claro/Oscuro + Orden -->
+        <div class="controls-row">
+          <div class="search-wrap" role="search">
+            <label class="sr-only" for="searchInput">Buscar en el catálogo</label>
+            <input
+              id="searchInput"
+              type="search"
+              placeholder="Buscar título, género, año..."
+              autocomplete="off"
+            />
+            <button id="clearSearchBtn" type="button" class="icon-btn" hidden aria-label="Limpiar búsqueda">
+              ✕
+            </button>
+          </div>
+
+          <div class="controls-right">
+            <label class="sr-only" for="sortSelect">Ordenar</label>
+            <select id="sortSelect" class="select-input" aria-label="Ordenar resultados">
+              <option value="recent">Más recientes</option>
+              <option value="oldest">Más antiguos</option>
+              <option value="rating">Mejor puntuación</option>
+              <option value="year">Año de estreno</option>
+              <option value="title">A–Z</option>
+            </select>
+
+            <label class="sr-only" for="paletteSelect">Tema de color</label>
+            <select id="paletteSelect" class="select-input" aria-label="Seleccionar tema de color">
+              <option value="ocean">Tema: Océano</option>
+              <option value="emerald">Tema: Esmeralda</option>
+              <option value="amber">Tema: Ámbar</option>
+              <option value="crimson">Tema: Carmesí</option>
+              <option value="violet">Tema: Violeta</option>
+            </select>
+
+            <button id="themeToggleBtn" type="button" class="btn btn-ghost" aria-label="Cambiar modo claro u oscuro">
+              ☀ Claro
+            </button>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <main class="container main-content">
+      <div class="status-strip">
+        <p id="resultsSummary" class="results-summary" aria-live="polite">Cargando...</p>
+        <div class="status-strip-right">
+          <span id="cacheStatusBadge" class="cache-pill" hidden></span>
+          <span id="pageIndicator" class="page-indicator" hidden>Página 1 de 1</span>
+          <button id="resetFiltersBtn" type="button" class="btn btn-link" hidden>
+            Limpiar filtros
+          </button>
+        </div>
+      </div>
+
+      <!-- Matriz de contenido con botones laterales centrados -->
+      <section class="catalog-stage" aria-label="Resultados del catálogo">
+        <button
+          id="prevPageBtn"
+          type="button"
+          class="side-page-btn side-page-prev"
+          aria-label="Página anterior"
+          hidden
+        >
+          <span aria-hidden="true">‹</span>
+        </button>
+
+        <div class="catalog-center">
+          <div id="catalogGrid" class="catalog-grid"></div>
+
+          <div id="emptyState" class="empty-state" hidden>
+            <h2>Sin resultados para estos filtros</h2>
+            <p>Prueba borrando la búsqueda o quitando alguno de los géneros seleccionados.</p>
+            <button id="emptyResetBtn" type="button" class="btn btn-primary">Ver todo</button>
+          </div>
+        </div>
+
+        <button
+          id="nextPageBtn"
+          type="button"
+          class="side-page-btn side-page-next"
+          aria-label="Página siguiente"
+          hidden
+        >
+          <span aria-hidden="true">›</span>
+        </button>
+      </section>
+    </main>
+
+    <!-- Barra inferior fija de géneros en matriz compacta uniforme -->
+    <aside id="bottomGenresBar" class="bottom-genres-bar" aria-label="Géneros">
+      <div class="container bottom-genres-inner">
+        <div id="genreChips" class="genre-matrix" role="group" aria-label="Filtrar por género"></div>
+      </div>
+    </aside>
+
+    <!-- Modal de ficha rápida: Carátula izq + Tráiler der + Sinopsis debajo -->
+    <dialog id="detailDialog" class="modal modal-detail" closedby="any" aria-labelledby="detailTitle">
+      <div class="modal-shell">
+        <header class="modal-header">
+          <div class="modal-heading-group">
+            <span id="detailCategoryBadge" class="pill">Películas</span>
+            <h1 id="detailTitle" class="modal-title">Título</h1>
+          </div>
+          <form method="dialog">
+            <button type="submit" class="icon-btn" autofocus aria-label="Cerrar ficha">✕</button>
+          </form>
+        </header>
+
+        <div class="modal-body detail-layout">
+          <div class="detail-poster-col">
+            <img id="detailPoster" class="detail-poster" src="assets/poster-fallback.svg" alt="" />
+            <div class="detail-meta-list" id="detailMetaList"></div>
+          </div>
+
+          <div class="detail-media-col">
+            <div id="detailGenres" class="detail-genres"></div>
+            <div id="trailerSection" class="trailer-section" hidden>
+              <div id="trailerContainer" class="trailer-box"></div>
+            </div>
+            <p id="noTrailerHint" class="no-trailer-hint" hidden>Sin tráiler registrado para este título.</p>
+          </div>
+
+          <div class="detail-synopsis-block">
+            <h2 class="synopsis-heading">Sinopsis</h2>
+            <p id="detailSynopsis" class="detail-synopsis"></p>
+          </div>
+        </div>
+      </div>
+    </dialog>
+
+    <script type="module" src="app.js?v=12"></script>
+  </body>
+</html>

@@ -1,0 +1,16 @@
+{
+  "name": "Catálogo",
+  "short_name": "Catálogo",
+  "description": "Catálogo digital ultraligero de películas, juegos PC, series, anime, PSP y Xbox 360.",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#090d16",
+  "theme_color": "#0284c7",
+  "icons": [
+    {
+      "src": "assets/poster-fallback.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}

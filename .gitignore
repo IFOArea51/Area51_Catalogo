@@ -1,0 +1,5 @@
+# Archivos pesados de migración / respaldo bruto que no deben subirse a GitHub Pages
+exports/sheets*/
+exports/catalogo-blogger-completo.*
+.DS_Store
+Thumbs.db
