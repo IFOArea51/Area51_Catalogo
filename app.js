@@ -546,7 +546,8 @@ async function prefetchAllSectionsForOffline() {
         cached.total === metaInfo.total &&
         (!metaInfo.topId || cached.topId === metaInfo.topId);
 
-      if (!cached || (!sameRev && !sameCount)) {
+      // La revisión manda: cualquier edición en el panel la cambia. Conteo/top solo sirven si no hay revisión remota.
+      if (!cached || (state.remoteManifestRev ? !sameRev : !sameCount)) {
         await fetchRemoteSectionAndCache(sec.id, cached);
       }
       readyCount += 1;
@@ -584,7 +585,7 @@ async function syncManifestInBackground() {
         cachedRecord.total === metaInfo.total &&
         (!metaInfo.topId || cachedRecord.topId === metaInfo.topId);
 
-      if (!sameRev && !sameCountAndTop) {
+      if (state.remoteManifestRev ? !sameRev : !sameCountAndTop) {
         await fetchRemoteSectionAndCache(currentId, cachedRecord);
       } else if (state.sectionId === currentId) {
         state.cacheNote = 'Caché al día';
@@ -722,7 +723,7 @@ async function loadSection(sectionId) {
         cachedRecord.total === metaInfo.total &&
         (!metaInfo.topId || cachedRecord.topId === metaInfo.topId);
 
-      if (revMatches || countAndTopMatch) {
+      if (state.remoteManifestRev ? revMatches : countAndTopMatch) {
         state.cacheNote = 'Caché al día';
         renderCatalog();
         return;
@@ -910,6 +911,14 @@ async function initApp() {
   await loadSection(state.sectionId);
   syncManifestInBackground();
   registerServiceWorker();
+
+  // Busca cambios del catálogo al volver a la pestaña y cada 5 minutos (PC de mostrador abierto todo el día).
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible') syncManifestInBackground();
+  });
+  setInterval(() => {
+    if (document.visibilityState === 'visible') syncManifestInBackground();
+  }, 5 * 60 * 1000);
 }
 
 function registerServiceWorker() {

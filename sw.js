@@ -1,12 +1,12 @@
-const CACHE_NAME = 'area51-catalogo-v13';
+const CACHE_NAME = 'area51-catalogo-v14';
 const POSTER_CACHE = 'area51-posters-v1';
 const MAX_CACHED_POSTERS = 800;
 
 const SHELL_ASSETS = [
   './',
   './index.html',
-  './styles.css?v=13',
-  './app.js?v=13',
+  './styles.css?v=14',
+  './app.js?v=14',
   './config.js',
   './lib/catalog-utils.js',
   './lib/idb-cache.js',
