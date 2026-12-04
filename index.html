@@ -2,7 +2,7 @@
 <html lang="es">
   <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="color-scheme" content="light dark" />
     <script>
       try {
@@ -23,7 +23,7 @@
     <title>Catálogo</title>
     <link rel="manifest" href="manifest.webmanifest" />
     <link rel="icon" href="assets/poster-fallback.svg" type="image/svg+xml" />
-    <link rel="stylesheet" href="styles.css?v=12" />
+    <link rel="stylesheet" href="styles.css?v=13" />
   </head>
   <body>
     <div class="ambient-bg" aria-hidden="true">
@@ -31,15 +31,22 @@
       <div class="ambient-orb orb-b"></div>
     </div>
 
-    <header class="site-header">
+    <header id="siteHeader" class="site-header">
       <div class="container header-stack">
-        <!-- Fila 1: Menú principal de secciones arriba (dinámico: incluye nuevas plataformas) -->
-        <nav class="section-nav" aria-label="Secciones del catálogo">
-          <div id="categoryTabs" class="section-tabs"></div>
-        </nav>
+        <!-- Barra compacta en móvil (oculta controles secundarios bajo demanda) -->
+        <div class="mobile-toolbar">
+          <button
+            id="mobileMenuBtn"
+            type="button"
+            class="btn btn-ghost mobile-pill-btn"
+            aria-expanded="false"
+            aria-controls="headerControlsDrawer"
+            aria-label="Abrir secciones y ajustes"
+          >
+            <span aria-hidden="true">☰</span>
+            <span id="mobileActiveSectionLabel">Secciones</span>
+          </button>
 
-        <!-- Fila 2: Búsqueda + Selector de tema + Claro/Oscuro + Orden -->
-        <div class="controls-row">
           <div class="search-wrap" role="search">
             <label class="sr-only" for="searchInput">Buscar en el catálogo</label>
             <input
@@ -52,6 +59,24 @@
               ✕
             </button>
           </div>
+
+          <button
+            id="mobileGenresBtn"
+            type="button"
+            class="btn btn-ghost mobile-pill-btn"
+            aria-expanded="false"
+            aria-controls="bottomGenresBar"
+            aria-label="Filtrar por género"
+          >
+            <span id="mobileActiveGenreLabel">Géneros</span>
+          </button>
+        </div>
+
+        <div id="headerControlsDrawer" class="header-controls-drawer">
+          <!-- Fila 1 en escritorio / desplegable en móvil: Menú principal de secciones -->
+          <nav class="section-nav" aria-label="Secciones del catálogo">
+            <div id="categoryTabs" class="section-tabs"></div>
+          </nav>
 
           <div class="controls-right">
             <label class="sr-only" for="sortSelect">Ordenar</label>
@@ -126,9 +151,13 @@
       </section>
     </main>
 
-    <!-- Barra inferior fija de géneros en matriz compacta uniforme -->
+    <!-- Barra inferior fija de géneros en matriz compacta uniforme (panel desplegable en móvil) -->
     <aside id="bottomGenresBar" class="bottom-genres-bar" aria-label="Géneros">
       <div class="container bottom-genres-inner">
+        <div class="bottom-genres-mobile-head">
+          <span class="bottom-genres-title">Filtrar por género</span>
+          <button id="closeMobileGenresBtn" type="button" class="icon-btn" aria-label="Cerrar géneros">✕</button>
+        </div>
         <div id="genreChips" class="genre-matrix" role="group" aria-label="Filtrar por género"></div>
       </div>
     </aside>
@@ -168,6 +197,6 @@
       </div>
     </dialog>
 
-    <script type="module" src="app.js?v=12"></script>
+    <script type="module" src="app.js?v=13"></script>
   </body>
 </html>
